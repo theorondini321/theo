@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vermelho & Branco | Galeria</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+    :root {
+      --red: #e52d36;
+      --red-dark: #9e1720;
+      --ink: #241b1b;
+      --paper: #fffaf5;
+      --line: #eadbd5;
+      --muted: #826e6b;
+      --soft-red: #ffe8e5;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font-family: 'Space Grotesk', sans-serif;
+      min-height: 100vh;
+      background-image: linear-gradient(135deg, rgba(229,45,54,.04) 25%, transparent 25%), linear-gradient(315deg, rgba(229,45,54,.035) 25%, transparent 25%);
+      background-size: 34px 34px;
+    }
+
+    .welcome-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      background: var(--red);
+      transition: opacity .55s ease, visibility .55s ease;
+    }
+
+    .welcome-screen::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      width: auto;
+      height: auto;
+      border: 0;
+      transform: none;
+      background: rgba(158, 23, 32, .48);
+    }
+
+    .welcome-screen::before {
+      content: '';
+      position: absolute;
+      width: 42vw;
+      height: 42vw;
+      border: 1px solid rgba(255,255,255,.3);
+      transform: rotate(45deg);
+    }
+
+    .welcome-screen::before { top: -28vw; left: -16vw; z-index: 1; }
+
+    .welcome-screen.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .welcome-content {
+      position: relative;
+      z-index: 1;
+      width: min(720px, calc(100% - 40px));
+      color: white;
+      text-align: center;
+      animation: welcome-in .8s both;
+    }
+
+    .welcome-kicker {
+      margin: 0 0 24px;
+      font: 500 11px 'DM Mono', monospace;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+
+    .welcome-content h1 {
+      max-width: none;
+      margin-bottom: 36px;
+      font-size: clamp(58px, 11vw, 132px);
+      line-height: .86;
+      letter-spacing: -.08em;
+    }
+
+    .welcome-content h1 span { color: var(--ink); }
+
+    .enter-button {
+      border: 1px solid white;
+      padding: 17px 27px;
+      color: var(--red);
+      background: white;
+      cursor: pointer;
+      font: 600 13px 'Space Grotesk', sans-serif;
+      transition: color .2s ease, background .2s ease, transform .2s ease;
+    }
+
+    .enter-button:hover {
+      color: white;
+      background: transparent;
+      transform: translateY(-3px);
+    }
+
+    @keyframes welcome-in {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .topbar {
+      height: 7px;
+      background: var(--red);
+    }
+
+    .shell {
+      width: min(1180px, calc(100% - 40px));
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 30px 0 55px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border: 3px solid var(--red);
+      position: relative;
+      display: grid;
+      place-items: center;
+    }
+
+    .brand-mark::after {
+      content: '';
+      width: 11px;
+      height: 11px;
+      background: var(--red);
+      transform: rotate(45deg);
+    }
+
+    .private-note {
+      color: var(--muted);
+      font: 500 11px 'DM Mono', monospace;
+      text-transform: uppercase;
+      letter-spacing: .11em;
+    }
+
+    .intro {
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      gap: 60px;
+      align-items: end;
+      margin-bottom: 38px;
+    }
+
+    h1 {
+      max-width: 700px;
+      margin: 0;
+      font-size: clamp(44px, 7vw, 88px);
+      line-height: .91;
+      letter-spacing: -.07em;
+      font-weight: 700;
+    }
+
+    h1 span { color: var(--red); }
+
+    .intro-copy {
+      border-left: 2px solid var(--red);
+      padding: 3px 0 3px 18px;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.45;
+    }
+
+    .dropzone {
+      position: relative;
+      overflow: hidden;
+      border: 1.5px dashed var(--red);
+      background: rgba(255, 232, 229, .68);
+      min-height: 190px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 30px 34px;
+      transition: background .2s ease, transform .2s ease;
+    }
+
+    .dropzone::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: rgba(158, 23, 32, .5);
+      pointer-events: none;
+    }
+
+    .drop-video {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: .82;
+    }
+
+    .dropzone > *:not(.drop-video) {
+      position: relative;
+      z-index: 2;
+    }
+
+    .dropzone.dragging { background: #ffd4d0; transform: translateY(-2px); }
+
+    .drop-copy { display: flex; align-items: center; gap: 20px; }
+
+    .upload-symbol {
+      width: 54px;
+      height: 54px;
+      flex: 0 0 54px;
+      display: grid;
+      place-items: center;
+      color: white;
+      background: var(--red);
+      font-size: 30px;
+      line-height: 1;
+      cursor: pointer;
+      transition: transform .2s ease, background .2s ease;
+    }
+
+    .upload-symbol:hover { background: var(--red-dark); transform: translateY(-2px); }
+
+    .drop-copy strong { display: block; font-size: 20px; margin-bottom: 5px; }
+    .drop-copy p { margin: 0; color: var(--muted); font-size: 14px; }
+
+    .button {
+      appearance: none;
+      border: 0;
+      background: var(--ink);
+      color: rgb(221, 9, 9);
+      padding: 15px 20px;
+      cursor: pointer;
+      font: 600 13px 'Space Grotesk', sans-serif;
+      transition: background .2s ease, transform .2s ease;
+      white-space: nowrap;
+    }
+
+    .button:hover { background: var(--red-dark); transform: translateY(-2px); }
+    input[type="file"] { display: none; }
+
+    .gallery-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 1px solid var(--line);
+      padding: 52px 0 14px;
+      margin-bottom: 20px;
+    }
+
+    .gallery-head h2 { margin: 0; font-size: 22px; letter-spacing: -.03em; }
+    .count { color: var(--red); font: 500 12px 'DM Mono', monospace; text-transform: uppercase; }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      padding-bottom: 70px;
+    }
+
+    .empty {
+      grid-column: 1 / -1;
+      padding: 58px 20px;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      text-align: center;
+      font: 12px 'DM Mono', monospace;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+
+    .photo {
+      aspect-ratio: 1 / 1.08;
+      background: #f4e2de;
+      position: relative;
+      overflow: hidden;
+      animation: reveal .45s both;
+    }
+
+    .photo img { width: 100%; height: 100%; display: block; object-fit: cover; }
+
+    .photo::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      box-shadow: inset 0 0 0 1px rgba(36,27,27,.1);
+      pointer-events: none;
+    }
+
+    .remove {
+      position: absolute;
+      top: 9px;
+      right: 9px;
+      width: 30px;
+      height: 30px;
+      border: 0;
+      background: rgba(36,27,27,.82);
+      color: white;
+      cursor: pointer;
+      font-size: 18px;
+      z-index: 1;
+    }
+
+    .remove:hover { background: var(--red); }
+
+    @keyframes reveal { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+    @media (max-width: 760px) {
+      .shell { width: min(100% - 28px, 580px); }
+      header { padding: 22px 0 40px; }
+      .private-note { display: none; }
+      .intro { display: block; margin-bottom: 28px; }
+      h1 { font-size: clamp(52px, 16vw, 82px); margin-bottom: 25px; }
+      .dropzone { min-height: 0; display: block; padding: 24px; }
+      .drop-copy { margin-bottom: 20px; }
+      .button { width: 100%; }
+      .gallery { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .gallery-head { padding-top: 38px; }
+    }
+  </style>
+</head>
+<body>
+  <section class="welcome-screen" id="welcome-screen" aria-labelledby="welcome-title">
+    <div class="welcome-content">
+      <p class="welcome-kicker"></p>
+      <h1 id="welcome-title">fotos que<br><span>ficam.</span></h1>
+      <button class="enter-button" id="enter-button" type="button">Entrar na galeria</button>
+    </div>
+  </section>
+
+  <div class="topbar"></div>
+  <main class="shell">
+    <header>
+      <div class="brand"><div class="brand-mark" aria-hidden="true"></div> arquivo pessoal</div>
+      <div class="private-note">adicione memorias</div>
+    </header>
+
+    <section class="intro" aria-labelledby="page-title">
+      <h1 id="page-title">fotos que<br><span>ficam.</span></h1>
+      <p class="intro-copy">adicione suas fotos favoritas aqui.</p>
+    </section>
+
+    <section class="dropzone" id="dropzone" aria-label="Área para adicionar fotos">
+      <video class="drop-video" autoplay muted loop playsinline aria-hidden="true">
+        <source src="fotos/fundo.mp4/Vermelho%20%26%20Branco%20_%20Galeria%20()%20-%20projeto%20-%20Visual%20Studio%20Code%202026-07-23%2013-17-40.mp4" type="video/mp4">
+      </video>
+      <div class="drop-copy">
+        <label class="upload-symbol" for="file-input" aria-label="Adicionar imagens">+</label>
+        <div>
+          <strong>Coloque suas fotos aqui</strong>
+          <p>JPG, PNG ou WEBP. Você pode selecionar várias.</p>
+        </div>
+      </div>
+      <label class="button" for="file-input">Escolher imagens</label>
+      <input id="file-input" type="file" accept="image/*" multiple>
+    </section>
+
+    <div class="gallery-head">
+      <h2>Minha seleção</h2>
+      <span class="count" id="count">0 imagens</span>
+    </div>
+    <section class="gallery" id="gallery" aria-live="polite">
+      <div class="empty" id="empty">adicione suas fotos aqui</div>
+    </section>
+  </main>
+
+  <script>
+    const fileInput = document.querySelector('#file-input');
+    const dropzone = document.querySelector('#dropzone');
+    const gallery = document.querySelector('#gallery');
+    const empty = document.querySelector('#empty');
+    const count = document.querySelector('#count');
+    const welcomeScreen = document.querySelector('#welcome-screen');
+    const enterButton = document.querySelector('#enter-button');
+    const existingPhotos = [
+      'fotos/foto.png.png',
+      'fotos/foto.png%20(2).png'
+    ];
+    const numberedPhotos = Array.from({ length: 50 }, (_, index) => `fotos/foto.png${index + 1}`);
+    const readyPhotos = [...existingPhotos, ...numberedPhotos];
+    const databaseRequest = indexedDB.open('arquivo-pessoal', 1);
+    let photoCount = 0;
+    let database;
+
+    databaseRequest.onupgradeneeded = event => {
+      event.target.result.createObjectStore('photos', { keyPath: 'id', autoIncrement: true });
+    };
+
+    databaseRequest.onsuccess = event => {
+      database = event.target.result;
+      loadSavedPhotos();
+    };
+
+    databaseRequest.onerror = () => {
+      console.error('Não foi possível abrir o armazenamento local das fotos.');
+    };
+
+    enterButton.addEventListener('click', () => {
+      welcomeScreen.classList.add('is-hidden');
+      window.setTimeout(() => welcomeScreen.remove(), 600);
+    });
+
+    function updateCount() {
+      count.textContent = `${photoCount} ${photoCount === 1 ? 'imagem' : 'imagens'}`;
+      empty.hidden = photoCount > 0;
+    }
+
+    function loadReadyPhotos() {
+      readyPhotos.forEach(path => {
+        const photo = document.createElement('article');
+        photo.className = 'photo';
+        photo.innerHTML = `<img src="${path}" alt="Foto da galeria">`;
+        photo.querySelector('img').addEventListener('error', () => {
+          photo.remove();
+          photoCount -= 1;
+          updateCount();
+        });
+        gallery.appendChild(photo);
+        photoCount += 1;
+      });
+      updateCount();
+    }
+
+    function storePhoto(file) {
+      return new Promise((resolve, reject) => {
+        const transaction = database.transaction('photos', 'readwrite');
+        const request = transaction.objectStore('photos').add({ name: file.name, blob: file });
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    function renderPhoto(savedPhoto) {
+      const url = URL.createObjectURL(savedPhoto.blob);
+      const photo = document.createElement('article');
+      photo.className = 'photo';
+      photo.innerHTML = `<img src="${url}" alt="${savedPhoto.name}"><button class="remove" type="button" aria-label="Remover ${savedPhoto.name}">&times;</button>`;
+      photo.querySelector('.remove').addEventListener('click', () => {
+        const transaction = database.transaction('photos', 'readwrite');
+        transaction.objectStore('photos').delete(savedPhoto.id);
+        URL.revokeObjectURL(url);
+        photo.remove();
+        photoCount -= 1;
+        updateCount();
+      });
+      gallery.appendChild(photo);
+      photoCount += 1;
+    }
+
+    function loadSavedPhotos() {
+      const request = database.transaction('photos').objectStore('photos').getAll();
+      request.onsuccess = () => {
+        request.result.forEach(renderPhoto);
+        updateCount();
+      };
+    }
+
+    async function addFiles(files) {
+      const imageFiles = [...files].filter(file => file.type.startsWith('image/'));
+      for (const file of imageFiles) {
+        const id = await storePhoto(file);
+        renderPhoto({ id, name: file.name, blob: file });
+      }
+      updateCount();
+    }
+
+    loadReadyPhotos();
+    fileInput.addEventListener('change', event => addFiles(event.target.files));
+    ['dragenter', 'dragover'].forEach(type => dropzone.addEventListener(type, event => {
+      event.preventDefault();
+      dropzone.classList.add('dragging');
+    }));
+    ['dragleave', 'drop'].forEach(type => dropzone.addEventListener(type, event => {
+      event.preventDefault();
+      dropzone.classList.remove('dragging');
+    }));
+    dropzone.addEventListener('drop', event => addFiles(event.dataTransfer.files));
+    updateCount();
+  </script>
+</body>
+</html>
