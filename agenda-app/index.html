@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Agenda dela</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#9e1720">
+  <style>
+    :root {
+      --bg: #1f090b;
+      --surface: #2d0d10;
+      --surface-strong: #3a1015;
+      --text: #f7e5e4;
+      --muted: #d2a6a3;
+      --primary: #e52d36;
+      --primary-strong: #771316;
+      --accent: #ff8a8d;
+      --shadow: 0 24px 80px rgba(0,0,0,.32);
+      --radius: 28px;
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; background: radial-gradient(circle at top, rgba(229,45,54,.16), transparent 30%), var(--bg); color: var(--text); }
+    body { padding: 0; }
+    button, input, textarea { font: inherit; }
+
+    .page { max-width: 780px; margin: 0 auto; padding: 24px 20px 36px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 22px; }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand-mark { width: 44px; height: 44px; border-radius: 16px; background: linear-gradient(135deg, var(--primary), var(--primary-strong)); display: grid; place-items: center; font-weight: 900; color: white; box-shadow: 0 18px 45px rgba(229,45,54,.35); }
+    .brand-title { line-height: 1.1; }
+    .brand-title strong { display: block; font-size: 22px; }
+    .brand-title span { color: var(--muted); font-size: 13px; }
+    .install-notice { padding: 12px 16px; background: rgba(229,45,54,.16); border: 1px solid rgba(229,45,54,.3); border-radius: 999px; color: var(--accent); }
+
+    .hero { background: linear-gradient(220deg, rgba(229,45,54,.15), rgba(41,9,13,.95)); border: 1px solid rgba(255,255,255,.08); box-shadow: 0 32px 90px rgba(0,0,0,.35); border-radius: 34px; padding: 28px; margin-bottom: 20px; }
+    .hero h1 { margin: 0 0 10px; font-size: clamp(36px, 6vw, 54px); letter-spacing: -.05em; text-transform: uppercase; }
+    .hero p { margin: 0; color: var(--muted); line-height: 1.8; max-width: 650px; }
+    .status-strip { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; margin-bottom: 18px; border: 1px solid rgba(255,255,255,.08); border-radius: 22px; background: rgba(255,255,255,.04); }
+    .status-chip { display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 999px; background: rgba(229,45,54,.12); color: var(--accent); font-size: 13px; }
+    .status-chip strong { color: #fff; }
+    .panel-title { display: flex; align-items: center; gap: 12px; font-size: 16px; font-weight: 700; margin: 0; }
+    .panel-title::before { content: ''; display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--primary-strong)); box-shadow: 0 0 16px rgba(229,45,54,.5); }
+    .card { background: rgba(31,9,11,.96); border: 1px solid rgba(255,255,255,.06); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+    .form-card { margin-top: 18px; border: 1px solid rgba(229,45,54,.24); }
+    .form-card.hidden { display: none; }
+    .form-card .card-header { padding-bottom: 14px; }
+    .task-form { display: grid; gap: 14px; padding: 22px 24px 24px; }
+    .input-group { display: grid; gap: 8px; }
+    input, textarea, select { width: 100%; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); color: var(--text); border-radius: 18px; padding: 14px 16px; outline: none; transition: border .2s ease, box-shadow .2s ease, transform .2s ease; }
+    input:hover, textarea:hover, select:hover { transform: translateY(-1px); }
+    input:focus, textarea:focus, select:focus { border-color: rgba(229,45,54,.85); box-shadow: 0 0 0 3px rgba(229,45,54,.12); }
+    .button.tech { border-radius: 18px; background: linear-gradient(135deg, rgba(229,45,54,.9), rgba(167,23,31,.95)); box-shadow: 0 20px 40px rgba(229,45,54,.16); }
+    .button.tech:hover { filter: brightness(1.05); }
+    .button.tech:active { transform: translateY(2px); }
+    .calendar-panel { background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.08); border-radius: 24px; margin: 10px 24px 18px; padding: 18px; }
+    .card-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 20px 24px; border-bottom: 1px solid rgba(255,255,255,.05); }
+    .card-header h2 { margin: 0; font-size: 18px; letter-spacing: .02em; }
+    .card-header .secondary { color: var(--muted); font-size: 13px; }
+
+    .task-form { display: grid; gap: 16px; padding: 20px 24px 24px; }
+    .input-group { display: grid; gap: 10px; }
+    label { display: block; color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: .12em; }
+    input, textarea, select { width: 100%; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); color: var(--text); border-radius: 18px; padding: 14px 16px; outline: none; transition: border .2s ease, box-shadow .2s ease; }
+    input:focus, textarea:focus, select:focus { border-color: rgba(229,45,54,.7); box-shadow: 0 0 0 3px rgba(229,45,54,.12); }
+    textarea { min-height: 100px; resize: vertical; }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
+    .button { border: 0; cursor: pointer; border-radius: 999px; font-weight: 700; padding: 14px 22px; letter-spacing: .02em; transition: transform .16s ease, box-shadow .16s ease, filter .16s ease; }
+    .button.primary { background: linear-gradient(135deg, var(--primary), var(--primary-strong)); color: white; box-shadow: 0 18px 50px rgba(229,45,54,.28); }
+    .button.ghost { background: rgba(255,255,255,.03); color: var(--text); border: 1px solid rgba(255,255,255,.08); }
+    .button:hover { transform: translateY(-2px); filter: brightness(1.05); }
+    .button:active { transform: translateY(2px) scale(0.96); box-shadow: 0 10px 25px rgba(229,45,54,.35); }
+
+    .tabs { display: flex; gap: 10px; flex-wrap: wrap; padding: 16px 24px; }
+    .tab { appearance: none; border: 0; cursor: pointer; padding: 12px 18px; border-radius: 999px; background: rgba(255,255,255,.04); color: var(--text); font-weight: 700; transition: transform .16s ease, background .16s ease, box-shadow .16s ease; }
+    .tab.active { background: rgba(229,45,54,.25); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
+    .tab:hover { transform: translateY(-1px); }
+
+    .calendar-panel { background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.08); border-radius: 24px; margin: 10px 24px 18px; padding: 18px; }
+    .calendar-header { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 14px; }
+    .calendar-title { display: flex; align-items: center; gap: 12px; font-weight: 700; }
+    .calendar-controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .calendar-controls .button { padding: 10px 14px; font-size: 14px; }
+    .calendar-controls select { min-width: 120px; }
+    .calendar-grid { display: grid; gap: 6px; }
+    .calendar-weekdays { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; color: var(--muted); font-size: 12px; letter-spacing: .15em; text-transform: uppercase; }
+    .calendar-weekdays div { padding: 8px 0; }
+    .dates-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+    .calendar-cell { min-height: 72px; border-radius: 18px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.06); color: var(--text); padding: 10px 8px; display: grid; grid-template-rows: auto 1fr; cursor: pointer; transition: transform .14s ease, background .14s ease, border-color .14s ease; }
+    .calendar-cell:hover { transform: translateY(-2px); background: rgba(229,45,54,.1); }
+    .calendar-cell.inactive { opacity: .35; cursor: default; transform: none; }
+    .calendar-cell.selected { border-color: rgba(229,45,54,.85); background: rgba(229,45,54,.14); }
+    .calendar-cell.today { box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); }
+    .calendar-day { font-size: 14px; font-weight: 700; }
+    .calendar-marker { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; border-radius: 999px; background: rgba(229,45,54,.95); color: white; font-size: 12px; margin-top: 8px; place-self: start; }
+    .calendar-details { color: var(--muted); font-size: 12px; line-height: 1.4; margin-top: 8px; }
+
+    .task-list { display: grid; gap: 14px; padding: 20px 24px 24px; }
+    .task-item { display: grid; gap: 12px; padding: 18px 18px 18px 20px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); border-radius: 24px; }
+    .task-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .task-title { margin: 0; font-size: 16px; font-weight: 700; }
+    .task-meta { color: var(--muted); font-size: 13px; line-height: 1.5; }
+    .pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 999px; background: rgba(229,45,54,.14); color: var(--accent); font-size: 12px; text-transform: uppercase; letter-spacing: .1em; }
+    .task-note { color: var(--muted); font-size: 14px; margin: 0; }
+    .task-actions { display: flex; gap: 10px; align-items: center; }
+    .icon-button { border: 0; background: rgba(255,255,255,.08); color: var(--text); width: 38px; height: 38px; border-radius: 999px; cursor: pointer; transition: background .2s ease, transform .14s ease; }
+    .icon-button:hover { background: rgba(229,45,54,.2); transform: translateY(-1px); }
+
+    .empty-state { padding: 32px 24px; text-align: center; color: var(--muted); border: 1px dashed rgba(255,255,255,.14); border-radius: 24px; }
+
+    .toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.1); color: white; padding: 12px 20px; border-radius: 999px; box-shadow: 0 16px 35px rgba(0,0,0,.35); opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .2s ease; }
+    .toast.show { opacity: 1; transform: translate(-50%, -6px); }
+
+    @media (max-width: 760px) {
+      .page { padding: 18px 16px 26px; }
+      .intro { grid-template-columns: 1fr; }
+      .hero { padding: 24px; }
+      .card-header, .task-form, .task-list, .tabs { padding-left: 18px; padding-right: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-mark">A</div>
+        <div class="brand-title"><strong>Agenda dela</strong><span>Simples, romântica e instalada no celular</span></div>
+      </div>
+      <div class="install-notice" id="installNotice">Pronto para instalar</div>
+    </div>
+
+    <section class="hero">
+      <h1>Agenda Tech</h1>
+      <p>Dashboard de compromissos com calendário inteligente, visual cyberpunk e modo instalação para celular.</p>
+      <div class="status-strip">
+        <span class="status-chip"><strong>ONLINE</strong> sincronização local</span>
+        <span class="status-chip"><strong>2024–2028</strong> anos disponíveis</span>
+        <span class="status-chip"><strong>IA</strong> marca compromissos no calendário</span>
+      </div>
+    </section>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="panel-title">Controle de eventos</h2>
+          <div class="secondary">Use o calendário para navegar e clique em qualquer dia para filtrar.</div>
+        </div>
+        <button class="button tech" type="button" id="newTaskToggle">Novo evento</button>
+      </div>
+    </div>
+
+    <div class="card form-card hidden" id="formPanel">
+      <div class="card-header">
+        <div>
+          <h2 class="panel-title">Adicionar compromisso</h2>
+          <div class="secondary">Preencha apenas o que for necessário e salve.</div>
+        </div>
+      </div>
+      <form class="task-form" id="taskForm">
+        <div class="input-group">
+          <label for="title">Título</label>
+          <input type="text" id="title" name="title" placeholder="Ex: cinema, jantar, presente" required>
+        </div>
+        <div class="input-group">
+          <label for="date">Data</label>
+          <input type="date" id="date" name="date" required>
+        </div>
+        <div class="input-group">
+          <label for="time">Hora</label>
+          <input type="time" id="time" name="time" required>
+        </div>
+        <div class="input-group">
+          <label for="note">Observação</label>
+          <textarea id="note" name="note" placeholder="Anote o que fizer essa data especial..."></textarea>
+        </div>
+        <div class="actions">
+          <button class="button tech" type="submit">Salvar compromisso</button>
+          <button class="button ghost" type="button" id="toggleFavorites">Favoritos</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card" style="margin-top: 24px;">
+      <div class="card-header">
+        <div>
+          <h2>Agenda</h2>
+          <div class="secondary" id="taskCount">Nenhum compromisso ainda</div>
+        </div>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button class="tab active" role="tab" data-filter="all">Todos</button>
+        <button class="tab" role="tab" data-filter="today">Hoje</button>
+        <button class="tab" role="tab" data-filter="favorite">Favoritos</button>
+      </div>
+
+      <div class="calendar-panel">
+        <div class="calendar-header">
+          <div class="calendar-title">Calendário</div>
+          <div class="calendar-controls">
+            <button class="button ghost" type="button" id="prevMonth">◀</button>
+            <span id="calendarMonth"></span>
+            <button class="button ghost" type="button" id="nextMonth">▶</button>
+            <select id="yearSelect" aria-label="Selecionar ano"></select>
+            <button class="button ghost" type="button" id="clearDateFilter">Limpar data</button>
+          </div>
+        </div>
+        <div class="calendar-grid">
+          <div class="calendar-weekdays">
+            <div>Dom</div><div>Seg</div><div>Ter</div><div>Qua</div><div>Qui</div><div>Sex</div><div>Sáb</div>
+          </div>
+          <div class="dates-grid" id="calendarGrid"></div>
+        </div>
+      </div>
+
+      <div class="task-list" id="taskList">
+        <div class="empty-state">Comece adicionando o primeiro compromisso.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Salvo com sucesso!</div>
+
+  <script>
+    const taskForm = document.querySelector('#taskForm');
+    const titleInput = document.querySelector('#title');
+    const dateInput = document.querySelector('#date');
+    const timeInput = document.querySelector('#time');
+    const noteInput = document.querySelector('#note');
+    const taskList = document.querySelector('#taskList');
+    const taskCount = document.querySelector('#taskCount');
+    const clearAll = document.querySelector('#clearAll');
+    const toggleFavorites = document.querySelector('#toggleFavorites');
+    const newTaskToggle = document.querySelector('#newTaskToggle');
+    const formPanel = document.querySelector('#formPanel');
+    const tabs = Array.from(document.querySelectorAll('.tab'));
+    const installNotice = document.querySelector('#installNotice');
+    const toast = document.querySelector('#toast');
+    const calendarGrid = document.querySelector('#calendarGrid');
+    const calendarMonthLabel = document.querySelector('#calendarMonth');
+    const yearSelect = document.querySelector('#yearSelect');
+    const prevMonth = document.querySelector('#prevMonth');
+    const nextMonth = document.querySelector('#nextMonth');
+    const clearDateFilter = document.querySelector('#clearDateFilter');
+    let tasks = JSON.parse(localStorage.getItem('agenda-dela')) || [];
+    let filter = 'all';
+    let deferredPrompt;
+    let calendarDate = new Date();
+    let selectedDate = null;
+
+    function formatDate(value) {
+      const option = { day: '2-digit', month: 'short' };
+      return new Date(value).toLocaleDateString('pt-BR', option);
+    }
+
+    function getTasksByDate(date) {
+      return tasks.filter(task => task.date === date);
+    }
+
+    function monthName(date) {
+      return date.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+    }
+
+    function populateYearSelect() {
+      yearSelect.innerHTML = '';
+      for (let year = 2024; year <= 2028; year += 1) {
+        const option = document.createElement('option');
+        option.value = year;
+        option.textContent = year;
+        if (year === calendarDate.getFullYear()) option.selected = true;
+        yearSelect.appendChild(option);
+      }
+    }
+
+    function renderCalendar() {
+      calendarMonthLabel.textContent = monthName(calendarDate);
+      calendarGrid.innerHTML = '';
+      const year = calendarDate.getFullYear();
+      const month = calendarDate.getMonth();
+      const firstDayIndex = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const daysInPrevMonth = new Date(year, month, 0).getDate();
+      const todayString = new Date().toISOString().slice(0, 10);
+      const selectedString = selectedDate;
+      const totalCells = 42;
+
+      for (let i = 0; i < totalCells; i += 1) {
+        const cell = document.createElement('div');
+        cell.className = 'calendar-cell';
+        let dayNumber;
+        let inMonth = true;
+        let cellDate;
+
+        if (i < firstDayIndex) {
+          dayNumber = daysInPrevMonth - firstDayIndex + 1 + i;
+          inMonth = false;
+          const prevMonth = new Date(year, month, 0);
+          cellDate = new Date(prevMonth.getFullYear(), prevMonth.getMonth(), dayNumber);
+        } else if (i < firstDayIndex + daysInMonth) {
+          dayNumber = i - firstDayIndex + 1;
+          cellDate = new Date(year, month, dayNumber);
+        } else {
+          dayNumber = i - firstDayIndex - daysInMonth + 1;
+          inMonth = false;
+          cellDate = new Date(year, month + 1, dayNumber);
+        }
+
+        const dateString = cellDate.toISOString().slice(0, 10);
+        cell.dataset.date = dateString;
+        if (!inMonth) cell.classList.add('inactive');
+        if (dateString === todayString) cell.classList.add('today');
+        if (dateString === selectedString) cell.classList.add('selected');
+
+        const taskCount = getTasksByDate(dateString).length;
+        cell.innerHTML = `<div class="calendar-day">${dayNumber}</div>`;
+        if (taskCount > 0 && inMonth) {
+          const label = taskCount > 9 ? '9+' : taskCount;
+          cell.innerHTML += `<span class="calendar-marker">${label}</span>`;
+          cell.innerHTML += `<div class="calendar-details">${taskCount} compromisso${taskCount === 1 ? '' : 's'}</div>`;
+        }
+
+        if (inMonth) {
+          cell.addEventListener('click', () => {
+            selectedDate = dateString;
+            filter = 'all';
+            tabs.forEach(t => t.classList.toggle('active', t.dataset.filter === 'all'));
+            renderCalendar();
+            renderTasks();
+            showToast(`Filtrado por ${formatDate(dateString)}`);
+          });
+        }
+
+        calendarGrid.appendChild(cell);
+      }
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 1800);
+    }
+
+    function saveTasks() {
+      localStorage.setItem('agenda-dela', JSON.stringify(tasks));
+      renderCalendar();
+      renderTasks();
+    }
+
+    function getFilteredTasks() {
+      const today = new Date().toISOString().slice(0, 10);
+      return tasks.filter(task => {
+        if (selectedDate && task.date !== selectedDate) return false;
+        if (filter === 'today') return task.date === today;
+        if (filter === 'favorite') return task.favorite;
+        return true;
+      });
+    }
+
+    function renderTasks() {
+      const visible = getFilteredTasks();
+      taskList.innerHTML = '';
+      if (!visible.length) {
+        taskList.innerHTML = '<div class="empty-state">Nenhum compromisso encontrado para esse filtro.</div>';
+      } else {
+        visible.sort((a,b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time));
+        visible.forEach((task) => {
+          const item = document.createElement('div');
+          item.className = 'task-item';
+          item.innerHTML = `
+            <div class="task-row">
+              <div>
+                <p class="task-title">${task.title}</p>
+                <p class="task-meta">${formatDate(task.date)} · ${task.time} · ${task.favorite ? 'Favorito' : 'Normal'}</p>
+              </div>
+              <div class="task-actions">
+                <button class="icon-button" title="Favoritar" data-action="favorite" data-id="${task.id}">💖</button>
+                <button class="icon-button" title="Excluir" data-action="delete" data-id="${task.id}">✕</button>
+              </div>
+            </div>
+            ${task.note ? `<p class="task-note">${task.note}</p>` : ''}
+          `;
+          taskList.appendChild(item);
+        });
+      }
+      const total = tasks.length;
+      taskCount.textContent = total ? `${total} compromiss${total === 1 ? 'o' : 'os'}` : 'Nenhum compromisso ainda';
+    }
+
+    taskForm.addEventListener('submit', event => {
+      event.preventDefault();
+      const title = titleInput.value.trim();
+      const date = dateInput.value;
+      const time = timeInput.value;
+      const note = noteInput.value.trim();
+      if (!title || !date || !time) return;
+      tasks.push({ id: `${Date.now()}-${Math.floor(Math.random()*10000)}`, title, date, time, note, favorite: false });
+      taskForm.reset();
+      saveTasks();
+      showToast('Compromisso salvo!');
+    });
+
+    taskList.addEventListener('click', event => {
+      const button = event.target.closest('[data-action]');
+      if (!button) return;
+      const taskId = button.dataset.id;
+      const action = button.dataset.action;
+      const index = tasks.findIndex(task => String(task.id) === taskId);
+      if (index === -1) return;
+      if (action === 'delete') {
+        tasks.splice(index, 1);
+        saveTasks();
+        showToast('Compromisso removido.');
+      }
+      if (action === 'favorite') {
+        tasks[index].favorite = !tasks[index].favorite;
+        saveTasks();
+        showToast(tasks[index].favorite ? 'Marcado como favorito' : 'Removido dos favoritos');
+      }
+    });
+
+    clearAll.addEventListener('click', () => {
+      if (!tasks.length) return;
+      if (!confirm('Remover todos os compromissos?')) return;
+      tasks = [];
+      saveTasks();
+      showToast('Agenda limpa.');
+    });
+
+    toggleFavorites.addEventListener('click', () => {
+      filter = filter === 'favorite' ? 'all' : 'favorite';
+      tabs.forEach(tab => tab.classList.toggle('active', tab.dataset.filter === filter));
+      if (filter === 'favorite') showToast('Filtrando apenas favoritos');
+      renderTasks();
+    });
+
+    newTaskToggle.addEventListener('click', () => {
+      formPanel.classList.toggle('hidden');
+      if (!formPanel.classList.contains('hidden')) {
+        document.querySelector('#title').focus();
+      }
+    });
+
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        filter = tab.dataset.filter;
+        tabs.forEach(t => t.classList.toggle('active', t === tab));
+        renderTasks();
+      });
+    });
+
+    prevMonth.addEventListener('click', () => {
+      calendarDate.setMonth(calendarDate.getMonth() - 1);
+      if (calendarDate.getFullYear() < 2024) calendarDate.setFullYear(2024, 11);
+      populateYearSelect();
+      renderCalendar();
+    });
+
+    nextMonth.addEventListener('click', () => {
+      calendarDate.setMonth(calendarDate.getMonth() + 1);
+      if (calendarDate.getFullYear() > 2028) calendarDate.setFullYear(2028, 0);
+      populateYearSelect();
+      renderCalendar();
+    });
+
+    yearSelect.addEventListener('change', () => {
+      calendarDate.setFullYear(Number(yearSelect.value));
+      renderCalendar();
+    });
+
+    clearDateFilter.addEventListener('click', () => {
+      if (!selectedDate) return;
+      selectedDate = null;
+      renderCalendar();
+      renderTasks();
+      showToast('Filtro de data limpo');
+    });
+
+    window.addEventListener('beforeinstallprompt', event => {
+      event.preventDefault();
+      deferredPrompt = event;
+      installNotice.textContent = 'Clique aqui para instalar a agenda';
+      installNotice.style.cursor = 'pointer';
+      installNotice.addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        const result = await deferredPrompt.userChoice;
+        installNotice.textContent = result.outcome === 'accepted' ? 'Instalação iniciada' : 'Instalação cancelada';
+        deferredPrompt = null;
+      });
+    });
+
+    window.addEventListener('appinstalled', () => {
+      installNotice.textContent = 'App instalado!';
+    });
+
+    populateYearSelect();
+    renderCalendar();
+
+    if (!formPanel.classList.contains('hidden')) {
+      formPanel.classList.add('hidden');
+    }
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('service-worker.js')
+        .then(() => console.log('Service worker registrado.'))
+        .catch(() => console.log('Falha ao registrar service worker.'));
+    }
+
+    renderTasks();
+  </script>
+</body>
+</html>

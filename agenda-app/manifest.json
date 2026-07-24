@@ -1,0 +1,17 @@
+{
+  "name": "Agenda dela",
+  "short_name": "Agenda",
+  "description": "Agenda romântica e offline para celular.",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#1f090b",
+  "theme_color": "#9e1720",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
